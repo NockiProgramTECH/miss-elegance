@@ -1,0 +1,42 @@
+POST http://127.0.0.1:8000/add-candidate/
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary
+
+------WebKitFormBoundary
+Content-Disposition: form-data; name="number"
+
+15
+------WebKitFormBoundary
+Content-Disposition: form-data; name="name"
+
+Lankoande Safi
+------WebKitFormBoundary
+Content-Disposition: form-data; name="age"
+
+25
+------WebKitFormBoundary
+Content-Disposition: form-data; name="city"
+
+Burkina Faso
+------WebKitFormBoundary
+Content-Disposition: form-data; name="profession"
+
+professeur
+------WebKitFormBoundary
+Content-Disposition: form-data; name="bio"
+
+djsdjkdksdddjdjdjsjsudkskjdksdjd
+------WebKitFormBoundary
+Content-Disposition: form-data; name="photo"; filename="/home/h4xgroover/Documents/Apprendre Django/miss_vote.sh/miss_vote_platform/media/candidates/pexels-bozveysel-35130806.jpg"
+Content-Type: image/jpeg
+
+
+###
+
+POST  http://localhost:8000/accounts/login/
+
+Content-Type: application/json
+
+{
+    "email": "lankoandeenock002@gmail.com",
+    "password":"1234"
+}

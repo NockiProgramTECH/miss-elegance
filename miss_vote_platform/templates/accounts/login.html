@@ -1,0 +1,276 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Connexion | Miss Elegance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+
+
+
+       
+</head>
+<body>
+    <!-- Header Admin -->
+    <header class="admin-header">
+        <div class="admin-header-content">
+            <a href="index.html" class="admin-logo">
+                <i class="fas fa-crown"></i>
+                <h1>Miss Elegance <span>| Admin</span></h1>
+            </a>
+            <a href="index.html" class="back-to-site">
+                <i class="fas fa-arrow-left"></i>
+                <span>Retour au site public</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="auth-main">
+        <div class="auth-container">
+            <!-- Section Présentation -->
+            <section class="auth-presentation">
+                <div class="auth-presentation-content">
+                    <div class="auth-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h2>Espace Administrateur</h2>
+                    <p>Accédez au panneau de gestion de la plateforme Miss Elegance. Gérez les candidates, supervisez les votes et analysez les résultats en temps réel.</p>
+                    
+                    <div class="auth-features">
+                        <div class="feature">
+                            <i class="fas fa-users-cog"></i>
+                            <div>
+                                <h4>Gestion Complète</h4>
+                                <p>Ajoutez, modifiez ou supprimez des candidates</p>
+                            </div>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-chart-bar"></i>
+                            <div>
+                                <h4>Analytique Avancée</h4>
+                                <p>Suivez les statistiques de votes en temps réel</p>
+                            </div>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-shield-alt"></i>
+                            <div>
+                                <h4>Sécurité Maximale</h4>
+                                <p>Authentification sécurisée et chiffrée</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section Formulaires -->
+            <section class="auth-forms">
+                <!-- Formulaire de Connexion -->
+                <div class="form-container fade-in" id="login-container">
+                    <div class="form-header">
+                        <h3><i class="fas fa-sign-in-alt"></i> Connexion</h3>
+                        <p>Accédez à votre espace administrateur</p>
+                    </div>
+
+                    <!-- Message de notification -->
+                    <div class="form-message" id="login-message"></div>
+
+                    <form id="login-form" onsubmit ="event.preventDefault(); handleLogin();">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="login-email" class="form-label">
+                                <i class="fas fa-envelope"></i> Adresse email
+                            </label>
+                            <input type="email" id="login-email" class="form-control" placeholder="admin@misselegance.com" required>
+                            <i class="fas fa-envelope input-icon"></i>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-password" class="form-label">
+                                <i class="fas fa-lock"></i> Mot de passe
+                            </label>
+                            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                            <i class="fas fa-lock input-icon"></i>
+                        </div>
+
+                        <div class="form-options">
+                            <div class="remember-me">
+                                <input type="checkbox" id="remember-me">
+                                <label for="remember-me">Se souvenir de moi</label>
+                            </div>
+                            <a href="#" class="forgot-password">Mot de passe oublié ?</a>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-sign-in-alt"></i> Se connecter
+                        </button>
+
+                        <div class="form-separator">
+                            <span>ou</span>
+                        </div>
+
+                        <div class="toggle-form">
+                            <p>Vous n'avez pas de compte administrateur ?</p>
+                            <button type="button" class="toggle-btn" id="show-signup">
+                                <i class="fas fa-user-plus"></i> Demander un accès
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Chargement -->
+                    <div class="loading" id="login-loading">
+                        <div class="loading-spinner"></div>
+                        <p>Connexion en cours...</p>
+                    </div>
+                </div>
+
+                <!-- Formulaire d'Inscription -->
+                <div class="form-container fade-in" id="signup-container" style="display: none;">
+                    <div class="form-header">
+                        <h3><i class="fas fa-user-plus"></i> Demande d'accès</h3>
+                        <p>Demandez un accès administrateur</p>
+                    </div>
+
+                    <!-- Message de notification -->
+                    <div class="form-message" id="signup-message"></div>
+
+                    <form id="signup-form">
+                        <div class="form-group">
+                            <label for="signup-name" class="form-label">
+                                <i class="fas fa-user"></i> Nom complet
+                            </label>
+                            <input type="text" id="signup-name" class="form-control" placeholder="John Doe" required>
+                            <i class="fas fa-user input-icon"></i>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signup-email" class="form-label">
+                                <i class="fas fa-envelope"></i> Adresse email
+                            </label>
+                            <input type="email" id="signup-email" class="form-control" placeholder="votre@email.com" required>
+                            <i class="fas fa-envelope input-icon"></i>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signup-phone" class="form-label">
+                                <i class="fas fa-phone"></i> Téléphone
+                            </label>
+                            <input type="tel" id="signup-phone" class="form-control" placeholder="+33 1 23 45 67 89">
+                            <i class="fas fa-phone input-icon"></i>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signup-password" class="form-label">
+                                <i class="fas fa-lock"></i> Mot de passe
+                            </label>
+                            <input type="password" id="signup-password" class="form-control" placeholder="Créez un mot de passe sécurisé" required>
+                            <i class="fas fa-lock input-icon"></i>
+                            
+                            <!-- Indicateur de force du mot de passe -->
+                            <div class="password-strength">
+                                <div class="strength-bar">
+                                    <div class="strength-fill" id="password-strength-bar"></div>
+                                </div>
+                                <div class="strength-text" id="password-strength-text">Force du mot de passe</div>
+                            </div>
+
+                            <!-- Conditions du mot de passe -->
+                            <div class="password-conditions">
+                                <div class="condition invalid" id="condition-length">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Au moins 8 caractères</span>
+                                </div>
+                                <div class="condition invalid" id="condition-uppercase">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Une lettre majuscule</span>
+                                </div>
+                                <div class="condition invalid" id="condition-number">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Un chiffre</span>
+                                </div>
+                                <div class="condition invalid" id="condition-special">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Un caractère spécial</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signup-confirm-password" class="form-label">
+                                <i class="fas fa-lock"></i> Confirmer le mot de passe
+                            </label>
+                            <input type="password" id="signup-confirm-password" class="form-control" placeholder="Confirmez votre mot de passe" required>
+                            <i class="fas fa-lock input-icon"></i>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signup-reason" class="form-label">
+                                <i class="fas fa-file-alt"></i> Raison de la demande
+                            </label>
+                            <textarea id="signup-reason" class="form-control" rows="3" placeholder="Expliquez pourquoi vous avez besoin d'un accès administrateur..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signup-terms" class="form-label">
+                                <i class="fas fa-check-circle"></i> Conditions d'utilisation
+                            </label>
+                            <div style="display: flex; align-items: flex-start; gap: var(--spacing-sm);">
+                                <input type="checkbox" id="signup-terms" required style="margin-top: 5px;">
+                                <label for="signup-terms" style="color: var(--gray-400); font-size: 0.9rem; cursor: pointer;">
+                                    J'accepte les conditions d'utilisation et je comprends que mon accès doit être approuvé par un administrateur existant.
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i> Envoyer la demande
+                        </button>
+
+                        <div class="form-separator">
+                            <span>ou</span>
+                        </div>
+
+                        <div class="toggle-form">
+                            <p>Vous avez déjà un compte ?</p>
+                            <button type="button" class="toggle-btn" id="show-login">
+                                <i class="fas fa-sign-in-alt"></i> Se connecter
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Chargement -->
+                    <div class="loading" id="signup-loading">
+                        <div class="loading-spinner"></div>
+                        <p>Envoi de la demande...</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer Admin -->
+    <footer class="admin-footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-crown"></i>
+                <span>Miss Elegance 2024</span>
+            </div>
+            <p class="admin-footer-info">
+                Plateforme d'administration sécurisée. Toutes les connexions sont chiffrées et surveillées.
+                Uniquement accessible au personnel autorisé.
+            </p>
+            <div class="footer-security">
+                <i class="fas fa-shield-alt"></i>
+                <span>Connexion sécurisée SSL/TLS</span>
+            </div>
+            <p style="color: var(--gray-500); font-size: 0.8rem; margin-top: var(--spacing-md);">
+                &copy; 2024 Miss Elegance. Tous droits réservés. | Version 1.0.0
+            </p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/login.js' %}"></script>
+</body>
+</html>

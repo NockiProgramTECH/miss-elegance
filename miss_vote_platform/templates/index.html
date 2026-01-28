@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Accueil - Plateforme Miss Vote{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/index.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Section Hero -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h2 class="hero-title">Bienvenue sur Miss Vote</h2>
+            <p class="hero-subtitle">Participez à l'élection et votez pour votre candidate préférée</p>
+            <div class="hero-actions">
+                <a href="/vote/" class="btn btn-primary">Voter maintenant</a>
+                <a href="/candidates/" class="btn btn-secondary">Voir les candidates</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section Statistiques -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👑</div>
+                <div class="stat-number" data-count="{{ total_candidates }}">{{total_candidates}}</div>
+                <div class="stat-label">Candidates</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">🗳️</div>
+                <div class="stat-number" data-count="{{ total_votes }}">{{total_votes}}</div>
+                <div class="stat-label">Votes enregistrés</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">⏰</div>
+                <div class="stat-number" id="days-remaining">{{ days_remaining }}</div>
+                <div class="stat-label">Jours restants</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section Comment voter -->
+<section class="how-to-vote-section">
+    <div class="container">
+        <h2 class="section-title">Comment voter ?</h2>
+        
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3>Découvrez les candidates</h3>
+                <p>Consultez les profils des candidates et découvrez leurs parcours</p>
+            </div>
+            
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3>Choisissez votre favorite</h3>
+                <p>Sélectionnez la candidate qui vous inspire le plus</p>
+            </div>
+            
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3>Votez</h3>
+                <p>Validez votre vote en quelques clics seulement</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section Candidates en vedette -->
+<section class="featured-candidates-section">
+    <div class="container">
+        <h2 class="section-title">Candidates en vedette</h2>
+        
+        <div class="candidates-preview-grid" id="featured-candidates">
+            {% for candidate in featured_candidates %}
+            <div class="candidate-preview-card">
+                <div class="candidate-preview-image">
+                    <img src="{{ candidate.photo_url }}" alt="{{ candidate.name }}">
+                </div>
+                <div class="candidate-preview-info">
+                    <h3>{{ candidate.name }}</h3>
+                    <p class="candidate-number">N° {{ candidate.number }}</p>
+                    <p class="candidate-age">{{ candidate.age }} ans</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="section-action">
+            <a href="/candidates/" class="btn btn-outline">Voir toutes les candidates</a>
+        </div>
+    </div>
+</section>
+
+<!-- Section CTA finale -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Votre vote compte !</h2>
+            <p>Ne manquez pas l'opportunité de soutenir votre candidate préférée</p>
+            <a href="/vote/" class="btn btn-large btn-primary">Voter maintenant</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/main.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Plateforme de vote pour l'élection Miss">
+    <title>{% block title %}Plateforme Miss Vote{% endblock %}</title>
+    
+    <!-- CSS de base -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+
+    {% comment %} tailwind css {% endcomment %}
+     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+
+    
+    <!-- CSS spécifique aux pages -->
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- En-tête principal -->
+    <header class="main-header">
+        <div class="container">
+            <nav class="main-nav">
+                <div class="logo">
+                    <h1>Miss Vote</h1>
+                </div>
+                
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link">Accueil</a></li>
+                    <li><a href="/candidates/" class="nav-link">Candidates</a></li>
+                    <li><a href="/vote/" class="nav-link">Voter</a></li>
+
+                    {% if user.is_staff %}
+                    <li><a href="/admin/" class="nav-link admin-link">Administration</a></li>
+                    {% endif %}
+                </ul>
+                
+                <button class="menu-toggle" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Miss Vote</h3>
+                    <p>Plateforme officielle de vote pour l'élection Miss</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><a href="/">Accueil</a></li>
+                        <li><a href="/candidates/">Candidates</a></li>
+                        <li><a href="/vote/">Voter</a></li>
+                        <li><a href="/results/">Résultats</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Email: contact@missvote.com</p>
+                    <p>Tél: +226 XX XX XX XX</p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 Miss Vote. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript de base -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    <!-- JavaScript spécifique aux pages -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

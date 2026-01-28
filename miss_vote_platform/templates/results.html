@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Résultats - Plateforme Miss Vote{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/results.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- En-tête de la page -->
+<section class="page-header">
+    <div class="container">
+        <h1>Résultats du vote</h1>
+        <p>Découvrez le classement en temps réel</p>
+    </div>
+</section>
+
+<!-- Statistiques globales -->
+<section class="results-stats">
+    <div class="container">
+        <div class="stats-cards">
+            <div class="stat-card-result">
+                <div class="stat-icon">🗳️</div>
+                <div class="stat-value" id="total-votes">{{ total_votes }}</div>
+                <div class="stat-label">Total des votes</div>
+            </div>
+            
+            <div class="stat-card-result">
+                <div class="stat-icon">👑</div>
+                <div class="stat-value" id="total-candidates">{{ total_candidates }}</div>
+                <div class="stat-label">Candidates</div>
+            </div>
+            
+            <div class="stat-card-result">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value" id="participation-rate">{{ participation_rate }}%</div>
+                <div class="stat-label">Taux de participation</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Podium Top 3 -->
+<section class="podium-section">
+    <div class="container">
+        <h2 class="section-title">Top 3</h2>
+        
+        <div class="podium">
+            {% for candidate in top_3 %}
+            <div class="podium-place place-{{ forloop.counter }}">
+                <div class="podium-card">
+                    <div class="rank-badge rank-{{ forloop.counter }}">
+                        {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% else %}🥉{% endif %}
+                    </div>
+                    
+                    <div class="podium-image">
+                        <img src="{{ candidate.photo_url }}" alt="{{ candidate.name }}">
+                    </div>
+                    
+                    <div class="podium-info">
+                        <h3>{{ candidate.name }}</h3>
+                        <p class="podium-number">N° {{ candidate.number }}</p>
+                        <div class="podium-votes">
+                            <span class="votes-count">{{ candidate.votes }}</span>
+                            <span class="votes-label">votes</span>
+                        </div>
+                        <div class="vote-percentage">{{ candidate.percentage }}%</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Filtres des résultats -->
+<section class="results-filters">
+    <div class="container">
+        <div class="filters-bar">
+            <div class="filter-group">
+                <label for="results-sort">Trier par :</label>
+                <select id="results-sort">
+                    <option value="votes-desc">Votes (décroissant)</option>
+                    <option value="votes-asc">Votes (croissant)</option>
+                    <option value="name">Nom</option>
+                    <option value="number">Numéro</option>
+                </select>
+            </div>
+            
+            <button type="button" class="btn btn-secondary" id="refresh-results">
+                🔄 Actualiser
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Classement complet -->
+<section class="ranking-section">
+    <div class="container">
+        <h2 class="section-title">Classement complet</h2>
+        
+        <div class="ranking-table-container">
+            <table class="ranking-table" id="ranking-table">
+                <thead>
+                    <tr>
+                        <th>Rang</th>
+                        <th>Photo</th>
+                        <th>N°</th>
+                        <th>Nom</th>
+                        <th>Ville</th>
+                        <th>Votes</th>
+                        <th>Pourcentage</th>
+                        <th>Graphique</th>
+                    </tr>
+                </thead>
+                <tbody id="ranking-tbody">
+                    {% for candidate in all_candidates %}
+                    <tr data-id="{{ candidate.id }}" data-votes="{{ candidate.votes }}">
+                        <td class="rank-cell">{{ forloop.counter }}</td>
+                        <td class="photo-cell">
+                            <img src="{{ candidate.photo_url }}" alt="{{ candidate.name }}" class="candidate-thumbnail">
+                        </td>
+                        <td class="number-cell">{{ candidate.number }}</td>
+                        <td class="name-cell">{{ candidate.name }}</td>
+                        <td class="city-cell">{{ candidate.city }}</td>
+                        <td class="votes-cell">{{ candidate.votes }}</td>
+                        <td class="percentage-cell">{{ candidate.percentage }}%</td>
+                        <td class="graph-cell">
+                            <div class="vote-bar">
+                                <div class="vote-bar-fill" style="width: {{ candidate.percentage }}%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Graphique visuel -->
+<section class="chart-section">
+    <div class="container">
+        <h2 class="section-title">Répartition des votes</h2>
+        
+        <div class="chart-container">
+            <canvas id="votes-chart" aria-label="Graphique de répartition des votes"></canvas>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/results.js' %}"></script>
+{% endblock %}

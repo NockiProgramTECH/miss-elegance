@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% load static %}
+{% block title %}Candidates - Plateforme Miss Vote{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/candidates.css' %}  ">
+{% endblock %}
+
+{% block content %}
+<!-- En-tête de la page -->
+<section class="page-header">
+    <div class="container">
+        <h1>Nos Candidates</h1>
+        <p>Découvrez les profils de toutes les candidates en lice</p>
+    </div>
+</section>
+
+<!-- Filtres et recherche -->
+<section class="filters-section">
+    <div class="container">
+        <div class="filters-bar">
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Rechercher une candidate..." aria-label="Rechercher">
+                <button type="button" class="search-btn" aria-label="Lancer la recherche">🔍</button>
+            </div>
+            
+            <div class="filter-group">
+                <label for="sort-select">Trier par :</label>
+                <select id="sort-select">
+                    <option value="number">Numéro</option>
+                    <option value="name">Nom</option>
+                    <option value="age">Âge</option>
+                    <option value="votes">Votes</option>
+                </select>
+            </div>
+            
+            <div class="view-toggle">
+                <button type="button" class="view-btn active" data-view="grid" aria-label="Vue grille">⊞</button>
+                <button type="button" class="view-btn" data-view="list" aria-label="Vue liste">☰</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Liste des candidates -->
+<section class="candidates-section">
+    <div class="container">
+        <div class="candidates-grid" id="candidates-container">
+            {% for candidate in candidates %}
+            <article class="candidate-card" data-id="{{ candidate.id }}" data-number="{{ candidate.number }}" data-name="{{ candidate.name }}" data-age="{{ candidate.age }}" data-votes="{{ candidate.votes }}">
+                <div class="candidate-image">
+                    <img src="{{ candidate.photo_url }}" alt="{{ candidate.name }}">
+                    <div class="candidate-badge">N° {{ candidate.number }}</div>
+                </div>
+                
+                <div class="candidate-info">
+                    <h3 class="candidate-name">{{ candidate.name }}</h3>
+                    
+                    <div class="candidate-details">
+                        <p><strong>Âge :</strong> {{ candidate.age }} ans</p>
+                        <p><strong>Ville :</strong> {{ candidate.city }}</p>
+                        <p><strong>Profession :</strong> {{ candidate.profession }}</p>
+                    </div>
+                    
+                    <div class="candidate-bio">
+                        <p>{{ candidate.bio }}</p>
+                    </div>
+                    
+                    <div class="candidate-actions">
+                        <a href="/vote/?candidate={{ candidate.id }}" class="btn btn-primary">Voter pour elle</a>
+                        <button type="button" class="btn btn-secondary" onclick="showCandidateDetails({{ candidate.id }})">Voir le profil</button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        
+        <!-- Message si aucun résultat -->
+        <div class="no-results" id="no-results" style="display: none;">
+            <p>Aucune candidate trouvée</p>
+        </div>
+    </div>
+</section>
+
+<!-- Modal détails candidate -->
+<div class="modal" id="candidate-modal">
+    <div class="modal-overlay" onclick="closeCandidateModal()"></div>
+    <div class="modal-content">
+        <button type="button" class="modal-close" onclick="closeCandidateModal()" aria-label="Fermer">×</button>
+        
+        <div class="modal-body" id="modal-candidate-details">
+            <!-- Contenu dynamique chargé via JavaScript -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{{ STATIC_URL }}js/candidates.js"></script>
+{% endblock %}

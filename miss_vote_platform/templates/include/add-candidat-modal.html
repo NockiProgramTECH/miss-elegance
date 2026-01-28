@@ -1,0 +1,82 @@
+{% comment %} Modal add-candidat {% endcomment %}
+<div class="modal-overlay">
+    <div class="modal">
+        <h2>Ajouter un candidat</h2>
+
+        <form action="" id="candidatForm" enctype="multipart/form-data">
+            <!-- {% csrf_token %} -->
+            <form id="candidate-form" enctype="multipart/form-data">
+
+    <!-- LIGNE 1 -->
+    <div class="form-row">
+        <div class="form-group">
+            <label for="number">Numéro</label>
+            <input type="number" id="number" name="number" required>
+        </div>
+
+        <div class="form-group">
+            <label for="name">Nom complet</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+    </div>
+
+    <!-- LIGNE 2 -->
+    <div class="form-row">
+        <div class="form-group">
+            <label for="age">Âge</label>
+            <input type="number" id="age" name="age" required>
+        </div>
+
+        <div class="form-group">
+            <label for="city">Ville</label>
+            <input type="text" id="city" name="city" required>
+        </div>
+    </div>
+
+    <!-- LIGNE 3 -->
+    <div class="form-row">
+        <div class="form-group">
+            <label for="profession">Profession</label>
+            <input type="text" id="profession" name="profession">
+        </div>
+
+        <div class="form-group">
+            <label for="status">Statut</label>
+            <select id="status" name="status">
+                <option value="active">Actif</option>
+                <option value="inactive">Inactif</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- BIO -->
+    <div class="form-group">
+        <label for="bio">Biographie</label>
+        <textarea id="bio" name="bio" rows="4"></textarea>
+    </div>
+
+    <!-- PHOTO -->
+    <div class="form-group">
+        <label for="photo">Photo du candidat</label>
+        <input type="file" id="photo" name="photo" accept="image/*">
+    </div>
+
+    <!-- PRÉVISUALISATION -->
+    <div class="photo-preview" id="photoPreview">
+        <img src="" alt="Aperçu de la photo" style="display:none;">
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="form-actions">
+        <button type="button" onclick="closeModal()">Annuler</button>
+        <button type="submit">Enregistrer</button>
+    </div>
+
+</form>
+
+           
+        </form>
+    </div>
+
+
+</div>

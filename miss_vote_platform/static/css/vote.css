@@ -1,0 +1,558 @@
+/* =============================================================================
+   SECTION VOTE
+   ============================================================================= */
+.vote-section {
+    padding: var(--spacing-xl) 0;
+    background-color: var(--secondary-color);
+    min-height: calc(100vh - 200px);
+}
+
+/* =============================================================================
+   PROGRESSION DU VOTE
+   ============================================================================= */
+.vote-progress {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: var(--spacing-xxl);
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+}
+
+.progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+    position: relative;
+    z-index: 1;
+}
+
+.step-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: var(--secondary-light);
+    color: var(--gray-600);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: var(--font-weight-bold);
+    transition: var(--transition);
+    border: 2px solid transparent;
+    position: relative;
+    z-index: 2;
+}
+
+.step-circle::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    opacity: 0;
+    transition: var(--transition);
+    z-index: -1;
+}
+
+.progress-step.active .step-circle {
+    background-color: var(--primary-color);
+    color: var(--black);
+    border-color: var(--primary-light);
+    box-shadow: 0 0 20px var(--glow-effect);
+}
+
+.progress-step.active .step-circle::before {
+    opacity: 0.3;
+    animation: pulse 2s infinite;
+}
+
+.progress-step.completed .step-circle {
+    background-color: var(--success);
+    color: var(--white);
+    border-color: var(--success);
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.1); opacity: 0.5; }
+}
+
+.step-label {
+    font-size: 0.875rem;
+    color: var(--gray-500);
+    font-weight: var(--font-weight-medium);
+    transition: var(--transition);
+}
+
+.progress-step.active .step-label {
+    color: var(--primary-color);
+    text-shadow: 0 0 10px var(--glow-effect);
+}
+
+.progress-step.completed .step-label {
+    color: var(--success);
+}
+
+.progress-line {
+    width: 100px;
+    height: 3px;
+    background-color: var(--secondary-light);
+    position: relative;
+    top: -15px;
+    transition: var(--transition);
+}
+
+.progress-step.completed + .progress-line {
+    background-color: var(--success);
+}
+
+.progress-step.active + .progress-line {
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-light));
+}
+
+/* =============================================================================
+   ÉTAPES DU VOTE
+   ============================================================================= */
+.vote-step {
+    background: linear-gradient(145deg, var(--secondary-light), var(--secondary-dark));
+    padding: var(--spacing-xl);
+    border-radius: var(--border-radius-xl);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.vote-step::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, var(--primary-color), transparent);
+}
+
+.step-title {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: var(--spacing-xl);
+    color: var(--primary-color);
+    text-shadow: 0 0 15px var(--glow-effect);
+}
+
+/* =============================================================================
+   RECHERCHE DE CANDIDATE
+   ============================================================================= */
+.search-filter {
+    max-width: 500px;
+    margin: 0 auto var(--spacing-xl);
+}
+
+.search-filter input {
+    width: 100%;
+    background-color: var(--secondary-dark);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    color: var(--gray-100);
+    padding: var(--spacing-md);
+    font-size: 1.1rem;
+}
+
+.search-filter input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 20px var(--glow-effect);
+}
+
+/* =============================================================================
+   GRILLE DES CANDIDATES POUR VOTER
+   ============================================================================= */
+.candidates-vote-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.vote-candidate-card {
+    position: relative;
+}
+
+.candidate-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.candidate-label {
+    display: block;
+    background: linear-gradient(145deg, var(--secondary-light), var(--secondary-dark));
+    border: 3px solid transparent;
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+}
+
+.candidate-label::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent 40%, rgba(255, 215, 0, 0.1) 50%, transparent 60%);
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.candidate-label:hover {
+    border-color: var(--primary-light);
+    box-shadow: var(--shadow-md), 0 0 20px var(--glow-effect);
+    transform: translateY(-5px);
+}
+
+.candidate-label:hover::before {
+    opacity: 1;
+}
+
+.candidate-radio:checked + .candidate-label {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-lg), 0 0 30px var(--glow-effect);
+    transform: translateY(-5px);
+}
+
+.candidate-radio:checked + .candidate-label::before {
+    opacity: 1;
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0%, 100% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.candidate-vote-image {
+    position: relative;
+    padding-top: 133%;
+    overflow: hidden;
+}
+
+.candidate-vote-image img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.candidate-label:hover .candidate-vote-image img {
+    transform: scale(1.1);
+}
+
+.candidate-number-badge {
+    position: absolute;
+    top: var(--spacing-sm);
+    right: var(--spacing-sm);
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: var(--black);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    font-weight: var(--font-weight-bold);
+    z-index: 1;
+    box-shadow: 0 0 10px var(--glow-effect);
+}
+
+.candidate-vote-info {
+    padding: var(--spacing-md);
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+.candidate-vote-info h3 {
+    font-size: 1.125rem;
+    margin-bottom: var(--spacing-xs);
+    color: var(--primary-color);
+}
+
+.candidate-vote-info p {
+    font-size: 0.875rem;
+    color: var(--gray-300);
+    margin-bottom: 0;
+}
+
+.selection-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: var(--black);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    opacity: 0;
+    transition: var(--transition);
+    z-index: 2;
+    box-shadow: 0 0 30px var(--glow-effect);
+}
+
+.candidate-radio:checked ~ .candidate-label .selection-indicator {
+    opacity: 1;
+    animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+    0% { transform: translate(-50%, -50%) scale(0); }
+    80% { transform: translate(-50%, -50%) scale(1.2); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* =============================================================================
+   CARTE DE CONFIRMATION
+   ============================================================================= */
+.confirmation-card {
+    max-width: 500px;
+    margin: 0 auto var(--spacing-xl);
+    background: linear-gradient(145deg, var(--secondary-light), var(--secondary-dark));
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-xl);
+    text-align: center;
+    border: 2px solid var(--primary-color);
+    box-shadow: var(--shadow-lg), 0 0 40px var(--glow-effect);
+}
+
+.confirmation-card img {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin: 0 auto var(--spacing-md);
+    border: 5px solid var(--primary-color);
+    box-shadow: 0 0 30px var(--glow-effect);
+}
+
+.confirmation-card h3 {
+    font-size: 1.75rem;
+    margin-bottom: var(--spacing-sm);
+    color: var(--primary-color);
+    text-shadow: 0 0 15px var(--glow-effect);
+}
+
+.confirmation-card p {
+    color: var(--gray-300);
+    margin-bottom: 0;
+}
+
+/* =============================================================================
+   ACTIONS DES ÉTAPES
+   ============================================================================= */
+.step-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.step-actions .btn {
+    min-width: 150px;
+}
+
+/* =============================================================================
+   MESSAGE DE SUCCÈS
+   ============================================================================= */
+.success-message {
+    text-align: center;
+    padding: var(--spacing-xl);
+    background: linear-gradient(145deg, var(--secondary-light), var(--secondary-dark));
+    border-radius: var(--border-radius-xl);
+    border: 2px solid var(--success);
+    box-shadow: var(--shadow-lg), 0 0 40px rgba(16, 185, 129, 0.3);
+}
+
+.success-icon {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, var(--success), #34D399);
+    color: var(--white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    margin: 0 auto var(--spacing-md);
+    animation: scaleIn 0.5s ease;
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+}
+
+.success-message h2 {
+    font-size: 2rem;
+    color: var(--success);
+    margin-bottom: var(--spacing-sm);
+    text-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+}
+
+.success-message p {
+    font-size: 1.125rem;
+    color: var(--gray-300);
+    margin-bottom: var(--spacing-xl);
+}
+
+.vote-summary {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+    border: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+/* =============================================================================
+   MESSAGE D'ERREUR
+   ============================================================================= */
+.error-message {
+    background: linear-gradient(135deg, var(--danger), #F87171);
+    color: var(--white);
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius);
+    text-align: center;
+    margin-bottom: var(--spacing-md);
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+}
+
+.error-text {
+    margin-bottom: 0;
+    font-weight: var(--font-weight-medium);
+}
+
+/* =============================================================================
+   MODAL DE CHARGEMENT
+   ============================================================================= */
+.loading-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid rgba(255, 215, 0, 0.3);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    box-shadow: 0 0 20px var(--glow-effect);
+}
+
+.loading-modal p {
+    color: var(--primary-color);
+    font-size: 1.125rem;
+    margin-top: var(--spacing-md);
+    text-shadow: 0 0 10px var(--glow-effect);
+}
+
+/* =============================================================================
+   ANIMATIONS
+   ============================================================================= */
+@keyframes scaleIn {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =============================================================================
+   RESPONSIVE
+   ============================================================================= */
+@media (max-width: 768px) {
+    .vote-progress {
+        max-width: 100%;
+    }
+    
+    .progress-line {
+        width: 50px;
+    }
+    
+    .step-label {
+        font-size: 0.75rem;
+    }
+    
+    .step-title {
+        font-size: 1.5rem;
+    }
+    
+    .candidates-vote-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: var(--spacing-md);
+    }
+    
+    .step-actions {
+        flex-direction: column;
+    }
+    
+    .step-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .vote-step {
+        padding: var(--spacing-md);
+    }
+    
+    .candidates-vote-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .step-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+    
+    .progress-line {
+        width: 30px;
+        top: -12px;
+    }
+    
+    .confirmation-card {
+        padding: var(--spacing-md);
+    }
+    
+    .confirmation-card img {
+        width: 150px;
+        height: 150px;
+    }
+}

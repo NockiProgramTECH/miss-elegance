@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Voter - Plateforme Miss Vote{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/vote.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- En-tête de la page -->
+<section class="page-header">
+    <div class="container">
+        <h1>Votez pour votre candidate préférée</h1>
+        <p>Votre voix compte ! Choisissez la candidate qui vous inspire</p>
+    </div>
+</section>
+
+<!-- Section de vote -->
+<section class="vote-section">
+    <div class="container">
+        <!-- Progression du vote -->
+        <div class="vote-progress">
+            <div class="progress-step active" data-step="1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Sélection</div>
+            </div>
+            
+            <div class="progress-line"></div>
+            
+            <div class="progress-step" data-step="2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Confirmation</div>
+            </div>
+            
+            <div class="progress-line"></div>
+            
+            <div class="progress-step" data-step="3">
+                <div class="step-circle">3</div>
+                <div class="step-label">Validation</div>
+            </div>
+        </div>
+
+        <!-- Étape 1: Sélection de la candidate -->
+        <div class="vote-step" id="step-1">
+            <h2 class="step-title">Sélectionnez votre candidate</h2>
+            
+            <div class="search-filter">
+                <input type="text" id="vote-search" placeholder="Rechercher par nom ou numéro..." aria-label="Rechercher">
+            </div>
+            
+            <div class="candidates-vote-grid" id="vote-candidates-grid">
+                {% for candidate in candidates %}
+                <div class="vote-candidate-card" data-id="{{ candidate.id }}">
+                    <input type="radio" name="selected-candidate" value="{{ candidate.id }}" id="candidate-{{ candidate.id }}" class="candidate-radio">
+                    <label for="candidate-{{ candidate.id }}" class="candidate-label">
+                        <div class="candidate-vote-image">
+                            <img src="{{ candidate.photo_url }}" alt="{{ candidate.name }}">
+                            <div class="candidate-number-badge">{{ candidate.number }}</div>
+                        </div>
+                        <div class="candidate-vote-info">
+                            <h3>{{ candidate.name }}</h3>
+                            <p>{{ candidate.age }} ans - {{ candidate.city }}</p>
+                        </div>
+                        <div class="selection-indicator">✓</div>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="step-actions">
+                <button type="button" class="btn btn-primary" id="btn-next-step" disabled>Continuer</button>
+            </div>
+        </div>
+
+        <!-- Étape 2: Confirmation -->
+        <div class="vote-step" id="step-2" style="display: none;">
+            <h2 class="step-title">Confirmez votre choix</h2>
+            
+            <div class="confirmation-card" id="confirmation-details">
+                <!-- Contenu dynamique -->
+            </div>
+            
+            <div class="step-actions">
+                <button type="button" class="btn btn-secondary" id="btn-back-step">Retour</button>
+                <button type="button" class="btn btn-primary" id="btn-confirm-vote">Confirmer mon vote</button>
+            </div>
+        </div>
+
+        <!-- Étape 3: Validation -->
+        <div class="vote-step" id="step-3" style="display: none;">
+            <div class="success-message">
+                <div class="success-icon">✓</div>
+                <h2>Vote enregistré avec succès !</h2>
+                <p>Merci pour votre participation</p>
+                
+                <div class="vote-summary" id="vote-summary">
+                    <!-- Détails du vote -->
+                </div>
+                
+                <div class="step-actions">
+                    <a href="/results/" class="btn btn-primary">Voir les résultats</a>
+                    <a href="/" class="btn btn-secondary">Retour à l'accueil</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message d'erreur -->
+        <div class="error-message" id="vote-error" style="display: none;">
+            <p class="error-text"></p>
+        </div>
+    </div>
+</section>
+
+<!-- Modal de chargement -->
+<div class="loading-modal" id="loading-modal" style="display: none;">
+    <div class="loading-spinner"></div>
+    <p>Enregistrement de votre vote...</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/vote.js' %}"></script>
+{% endblock %}

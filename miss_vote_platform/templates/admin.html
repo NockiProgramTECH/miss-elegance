@@ -1,0 +1,262 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Miss Elegance</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   
+    
+</head>
+<body>
+    <!-- Header -->
+    <header class="admin-header" id ="admin-header">
+        <div class="logo">
+            <i class="fas fa-crown"></i>
+            <h1>Admin - Miss Elegance</h1>
+        </div>
+        <div class="admin-info">
+            <div class="admin-user">
+                <i class="fas fa-user-shield"></i>
+                <span>Administrateur</span>
+            </div>
+            <button class="nav-link" href="/results/" onclick="window.location.href='/results/'">
+                  <i class="fas fa-chart-line"></i>
+                <span>Résultats</span></button>
+
+            <button class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Déconnexion</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Section titre et actions -->
+        <section class="page-title">
+            <h2><i class="fas fa-tachometer-alt"></i> Tableau de bord</h2>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="refreshStats()">
+                    <i class="fas fa-sync-alt"></i> Actualiser
+                </button>
+                <button class="btn btn-primary" onclick="openAddCandidateModal()">
+                    <i class="fas fa-plus"></i> Ajouter une candidate
+                </button>
+            </div>
+        </section>
+
+        <!-- Cartes de statistiques -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon votes">
+                    <i class="fas fa-vote-yea"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Total des votes</h3>
+                    <div class="stat-value" id="admin-total-votes">1,845</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon candidates">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Candidates</h3>
+                    <div class="stat-value" id="admin-total-candidates">12</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon today">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Votes aujourd'hui</h3>
+                    <div class="stat-value" id="admin-votes-today">124</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon rate">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Taux de participation</h3>
+                    <div class="stat-value" id="admin-participation-rate">68%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barre de recherche -->
+        <section class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="admin-search" placeholder="Rechercher une candidate par nom, numéro ou ville...">
+        </section>
+
+        <!-- Tableau des candidates -->
+        <section class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th onclick="sortTable('number', 'asc')" style="cursor: pointer;">
+                            N° <i class="fas fa-sort"></i>
+                        </th>
+                        <th>Photo</th>
+                        <th onclick="sortTable('name', 'asc')" style="cursor: pointer;">
+                            Nom <i class="fas fa-sort"></i>
+                        </th>
+                        <th>Âge</th>
+                        <th>Ville</th>
+                        <th>Profession</th>
+                        <th onclick="sortTable('votes', 'desc')" style="cursor: pointer;">
+                            Votes <i class="fas fa-sort"></i>
+                        </th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="candidates-tbody">
+                    <!-- Les données seront générées par JavaScript -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Actions supplémentaires -->
+        <section style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+            <button class="btn btn-success" onclick="exportResults()">
+                <i class="fas fa-file-export"></i> Exporter les résultats
+            </button>
+            <button class="btn btn-danger" onclick="resetVotes()">
+                <i class="fas fa-undo-alt"></i> Réinitialiser les votes
+            </button>
+        </section>
+    </div>
+
+    <!-- Modale d'ajout/modification -->
+    <div class="hidden fixed inset-0 bg-black bg-opacity-85 backdrop-blur-md z-50 flex items-center justify-center" id="candidate-modal">
+        <div class="bg-slate-900 border-2 border-yellow-400 rounded-2xl shadow-2xl w-full mx-4 sm:mx-6 md:w-96 lg:w-[600px] max-h-[90vh] overflow-y-auto">
+            <div class="bg-yellow-400 bg-opacity-10 px-4 sm:px-6 py-4 border-b border-yellow-400 border-opacity-20 flex justify-between items-center">
+                <h3 class="text-lg sm:text-xl font-bold text-yellow-400 flex items-center gap-2">
+                    <i class="fas fa-user-plus"></i> 
+                    <span id="modal-title">Ajouter une candidate</span>
+                </h3>
+                <button class="text-gray-400 hover:text-yellow-400 text-2xl font-bold transition" onclick="closeCandidateModal()">×</button>
+            </div>
+            
+            <form id="candidate-form" class="px-4 sm:px-6 py-6" enctype="multipart/form-data">
+                   {% csrf_token %}
+                <input type="hidden" id="candidate-id" name="candidate-id">
+                
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="candidate-number" class="block text-white font-semibold mb-2">
+                                Numéro <span class="text-red-500">*</span>
+                            </label>
+                            <input type="number" id="candidate-number" name="number" required min="1" max="999" class="w-full px-3 py-2 bg-slate-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400 focus:ring-opacity-30 transition">
+                        </div>
+                        
+                        <div>
+                            <label for="candidate-name" class="block text-white font-semibold mb-2">
+                                Nom complet <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="candidate-name" name="name" required class="w-full px-3 py-2 bg-slate-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400 focus:ring-opacity-30 transition">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="candidate-age" class="block text-white font-semibold mb-2">
+                                Âge <span class="text-red-500">*</span>
+                            </label>
+                            <input type="number" id="candidate-age" name="age" required min="18" max="35" class="w-full px-3 py-2 bg-slate-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400 focus:ring-opacity-30 transition">
+                        </div>
+                        
+                        <div>
+                            <label for="candidate-city" class="block text-white font-semibold mb-2">
+                                Ville <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="candidate-city" name="city" required class="w-full px-3 py-2 bg-slate-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400 focus:ring-opacity-30 transition">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="candidate-profession" class="block text-white font-semibold mb-2">Profession</label>
+                        <input type="text" id="candidate-profession" name="profession" class="w-full px-3 py-2 bg-slate-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400 focus:ring-opacity-30 transition">
+                    </div>
+                    
+                    <div>
+                        <label for="candidate-bio" class="block text-white font-semibold mb-2">
+                            Biographie <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="candidate-bio" name="bio" required class="w-full px-3 py-2 bg-slate-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400 focus:ring-opacity-30 transition min-h-[100px]"></textarea>
+                    </div>
+                    
+                    <div>
+                        <label for="candidate-photo" class="block text-white font-semibold mb-2">Photo</label>
+                        <div class="border-2 border-dashed border-yellow-400 border-opacity-30 rounded-lg p-6 text-center cursor-pointer hover:border-yellow-400 hover:bg-yellow-400 hover:bg-opacity-5 transition" onclick="document.getElementById('candidate-photo').click()">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-yellow-400 mb-3 block"></i>
+                            <p class="text-white font-semibold">Cliquez pour télécharger une photo</p>
+                            <p class="text-gray-400 text-sm">Formats acceptés: JPG, PNG (Max 5MB)</p>
+                        </div>
+                        <input type="file" id="candidate-photo" name="photo" accept="image/*" class="hidden">
+                        <div class="photo-preview mt-3 flex justify-center" id="photo-preview"></div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-700">
+                    <button type="button" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-lg transition" onclick="closeCandidateModal(); return false;">Annuler</button>
+                    <button type="submit" class="px-6 py-2 bg-yellow-500 hover:bg-yellow-600 text-black font-semibold rounded-lg transition">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale de confirmation -->
+    <div class="hidden fixed inset-0 bg-black bg-opacity-85 backdrop-blur-md z-50 flex items-center justify-center" id="confirm-modal">
+        <div class="bg-slate-900 border-2 border-yellow-400 rounded-2xl shadow-2xl w-full mx-4 sm:mx-6 md:w-96 max-h-[90vh] overflow-y-auto">
+            <div class="text-center py-8 px-6">
+                <div class="inline-block text-5xl text-yellow-500 mb-4">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h4 id="confirm-title" class="text-xl font-bold text-white mb-4">Confirmer la suppression</h4>
+                <p id="confirm-message" class="text-gray-300 mb-8">Êtes-vous sûr de vouloir effectuer cette action ? Cette action est irréversible.</p>
+                <div class="flex gap-4 justify-center flex-wrap">
+                    <button type="button" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-lg transition" onclick="closeConfirmModal()">Annuler</button>
+                    <button type="button" class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition" id="confirm-btn">Confirmer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="notification-icon" id="notification-icon"></i>
+        <span class="notification-text" id="notification-text">Notification</span>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-crown"></i>
+                <span>Miss Elegance 2024</span>
+            </div>
+            <p class="admin-footer-info">
+                Interface d'administration de la plateforme de vote Miss Elegance. 
+                Toutes les actions effectuées ici sont enregistrées dans le journal d'activité.
+            </p>
+            <p style="color: var(--text-gray); font-size: 0.9rem; margin-top: 1rem;">
+                &copy; 2024 Miss Elegance. Tous droits réservés. | Version 2.1.0
+            </p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>
